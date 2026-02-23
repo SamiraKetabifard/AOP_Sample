@@ -2,6 +2,7 @@ package com.example.aop_sample;
 
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.stereotype.Component;
 
@@ -10,9 +11,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class Aop {
 
-    @Pointcut("execution(* com.example.aop_sample.*.*(..))")
-    public void loggingJoinPoint() {}
+    @Pointcut("execution(* com.example.aop_sample..*(..))")
+    public void loggingJoinPoint() {
 
+    }
     @Before("loggingJoinPoint()")
     public void before(JoinPoint joinPoint) {
         log.info("Before method invoked.{}",joinPoint.getSignature().getName());
@@ -26,14 +28,11 @@ public class Aop {
         log.info("After returning method invoked.{}",joinPoint.getSignature().getName());
     }
     @Around("loggingJoinPoint()")
-    public Object around(org.aspectj.lang.ProceedingJoinPoint joinPoint) throws Throwable {
-        long start = System.currentTimeMillis();
-        log.info("Around Before: {}", joinPoint.getSignature().getName());
+    public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
+        System.out.println("Around before:"+joinPoint.getSignature().getName());
+        //main method
         Object result = joinPoint.proceed();
-        long end = System.currentTimeMillis();
-        log.info("Around After: {} executed in {} ms",
-                joinPoint.getSignature().getName(),
-                (end - start));
+        System.out.println("Around after:"+joinPoint.getSignature().getName());
         return result;
     }
     /*
